@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+
+{% block title %}{{ flower.name }} - Flower Shop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #6c757d;
+        text-decoration: none;
+        margin-bottom: 30px;
+        font-weight: 500;
+        transition: color 0.3s;
+    }
+
+    .back-link:hover {
+        color: #7fb069;
+    }
+
+    .flower-detail-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 50px;
+        margin-bottom: 60px;
+    }
+
+    .flower-detail-image {
+        width: 100%;
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    .flower-detail-info h1 {
+        font-size: 42px;
+        color: #1a1a1a;
+        margin-bottom: 15px;
+    }
+
+    .flower-detail-color {
+        display: inline-block;
+        padding: 6px 16px;
+        background-color: #f8f9fa;
+        border-radius: 20px;
+        font-size: 16px;
+        color: #6c757d;
+        margin-bottom: 20px;
+    }
+
+    .flower-detail-price {
+        font-size: 38px;
+        font-weight: 700;
+        color: #7fb069;
+        margin-bottom: 25px;
+    }
+
+    .flower-description {
+        color: #6c757d;
+        line-height: 1.8;
+        margin-bottom: 30px;
+        font-size: 16px;
+    }
+
+    .order-btn {
+        width: 100%;
+        padding: 16px;
+        font-size: 18px;
+        margin-bottom: 15px;
+    }
+
+    /* Таблица характеристик */
+    .care-section {
+        margin-top: 60px;
+    }
+
+    .section-title {
+        font-size: 32px;
+        color: #1a1a1a;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .care-table {
+        width: 100%;
+        background: #ffffff;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        margin-bottom: 40px;
+    }
+
+    .care-table table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .care-table th,
+    .care-table td {
+        padding: 18px 24px;
+        text-align: left;
+        border-bottom: 1px solid #f8f9fa;
+    }
+
+    .care-table th {
+        background-color: #7fb069;
+        color: white;
+        font-weight: 600;
+        font-size: 16px;
+    }
+
+    .care-table td {
+        color: #1a1a1a;
+        font-size: 15px;
+    }
+
+    .care-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .care-table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    /* Видео секция */
+    .video-section {
+        margin-top: 40px;
+    }
+
+    .video-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+    }
+
+    .video-card {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 12px;
+        text-decoration: none;
+        color: inherit;
+        transition: all 0.3s;
+    }
+
+    .video-card:hover {
+        background: #7fb069;
+        color: white;
+        transform: translateY(-4px);
+    }
+
+    .video-card h4 {
+        font-size: 18px;
+        margin-bottom: 8px;
+    }
+
+    .video-card p {
+        font-size: 14px;
+        opacity: 0.8;
+    }
+
+    @media (max-width: 768px) {
+        .flower-detail-container {
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .flower-detail-info h1 {
+            font-size: 32px;
+        }
+
+        .care-table th,
+        .care-table td {
+            padding: 12px 16px;
+            font-size: 14px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="{% url 'flower_store' %}" class="back-link">
+    ← Вернуться к каталогу
+</a>
+
+<div class="flower-detail-container">
+    <div>
+        {% if flower.image %}
+        <img src="{{ flower.image.url }}" alt="{{ flower.name }}" class="flower-detail-image">
+        {% else %}
+        <img src="https://via.placeholder.com/600x600?text=No+Image" alt="{{ flower.name }}" class="flower-detail-image">
+        {% endif %}
+    </div>
+    
+    <div class="flower-detail-info">
+        <h1>{{ flower.name }}</h1>
+        <span class="flower-detail-color">{{ flower.color }}</span>
+        <div class="flower-detail-price">{{ flower.price }} zł</div>
+        
+        <p class="flower-description">
+            Прекрасный {{ flower.name|lower }} {{ flower.color|lower }} цвета - идеальный выбор для создания элегантных букетов и композиций. 
+            Этот цветок отличается длительной свежестью и насыщенным цветом, который будет радовать вас долгое время.
+        </p>
+        
+        <form method="post" action="{% url 'order_flower' flower.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn order-btn">Заказать сейчас</button>
+        </form>
+        
+        <p style="text-align: center; color: #6c757d; font-size: 14px;">
+            🚚 Бесплатная доставка по Варшаве
+        </p>
+    </div>
+</div>
+
+<div class="care-section">
+    <h2 class="section-title">Характеристики и уход</h2>
+    
+    <div class="care-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Параметр</th>
+                    <th>Значение</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Название</strong></td>
+                    <td>{{ flower.name }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Цвет</strong></td>
+                    <td>{{ flower.color }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Высота стебля</strong></td>
+                    <td>
+                        {% if flower.name == "Rose" %}50-70 см
+                        {% elif flower.name == "Hydrangea" %}40-60 см
+                        {% elif flower.name == "Gypsophila" %}60-80 см
+                        {% else %}40-70 см{% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Срок в вазе</strong></td>
+                    <td>
+                        {% if flower.name == "Rose" %}7-10 дней
+                        {% elif flower.name == "Hydrangea" %}5-7 дней
+                        {% elif flower.name == "Gypsophila" %}10-14 дней
+                        {% else %}7-10 дней{% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Как подрезать</strong></td>
+                    <td>Косой срез под углом 45° под проточной водой</td>
+                </tr>
+                <tr>
+                    <td><strong>Температура воды</strong></td>
+                    <td>Комнатная температура (18-22°C)</td>
+                </tr>
+                <tr>
+                    <td><strong>Сочетается с</strong></td>
+                    <td>
+                        {% if flower.name == "Rose" %}Гипсофила, Эвкалипт, Альстромерия
+                        {% elif flower.name == "Hydrangea" %}Розы, Пионы, Эустома
+                        {% elif flower.name == "Gypsophila" %}Розы, Тюльпаны, Лилии
+                        {% else %}Любые цветы{% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Удобрение</strong></td>
+                    <td>{{ flower.fertilizer.name }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="video-section">
+    <h2 class="section-title">Видео по уходу</h2>
+    <div class="video-grid">
+        <a href="https://www.youtube.com/results?search_query=how+to+care+{{ flower.name }}+flowers" target="_blank" class="video-card">
+            <h4>🎥 Как ухаживать за {{ flower.name }}</h4>
+            <p>Подробная инструкция по уходу</p>
+        </a>
+        <a href="https://www.youtube.com/results?search_query=how+to+arrange+{{ flower.name }}" target="_blank" class="video-card">
+            <h4>🎥 Создание букета с {{ flower.name }}</h4>
+            <p>Идеи для композиций</p>
+        </a>
+        <a href="https://www.youtube.com/results?search_query={{ flower.name }}+longevity+tips" target="_blank" class="video-card">
+            <h4>🎥 Как продлить жизнь цветов</h4>
+            <p>Советы флористов</p>
+        </a>
+    </div>
+</div>
+{% endblock %}
